@@ -7,9 +7,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const un=u=>parseInt(u,10);
 const arx=t=>String(t).split(/([A-Za-z(][^\u0600-\u06FF]*[A-Za-z0-9?!.)'])/).map((p,i)=>i%2?`<bdi dir="ltr"${p.length<=24?' class="nw"':""}>${esc(p)}</bdi>`:esc(p)).join("");
 const U=Array.from({length:12},(_,i)=>String(i+1));
+// Search ignores case, Arabic diacritics and letter variants (أ/إ/آ → ا, ى → ي, ة → ه), so "يتعرف" finds "يتعرّف".
+const nrm=t=>String(t).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ");
+const vhay=new Map();
+const vh=d=>{if(!vhay.has(d))vhay.set(d,nrm(d.w+" "+d.a));return vhay.get(d)};
 let POSV=[];
 let S={book:"life",unit:"1",part:"all",pos:"all",hide:"none",only:"all",q:""},lim=60;
 try{const o=JSON.parse(localStorage.getItem("engl010v3")||"{}");if(o&&typeof o==="object")Object.assign(S,o)}catch(e){}
+// Drop saved values that are no longer valid (old versions, edited storage) so the page never shows an empty or broken view.
+{const ok=(v,re)=>typeof v==="string"&&re.test(v);
+  if(!["all","life","re"].includes(S.book))S.book="life";
+  if(!ok(S.unit,/^(all|([1-9]|1[0-2])(,([1-9]|1[0-2]))*)$/))S.unit="1";
+  if(!["all","A","B"].includes(S.part))S.part="all";
+  if(!ok(S.pos,/^(all|(noun|verb|adjective|adverb|other)(,(noun|verb|adjective|adverb|other))*)$/))S.pos="all";
+  if(!["none","word","ex","both"].includes(S.hide))S.hide="none";
+  if(!["all","marked"].includes(S.only))S.only="all";
+  S.q=""}
 const $=id=>document.getElementById(id);
 const key=d=>d.b+"|"+d.u+"|"+d.w;
 let MK=new Set();try{const a=JSON.parse(localStorage.getItem("engl010marks")||"[]");if(Array.isArray(a))MK=new Set(a)}catch(e){}
@@ -23,8 +36,8 @@ const uLab=cur=>cur.includes(",")?"Units "+cur.split(",").join(", "):"Unit "+cur
 const segU=(id,cur)=>{$(id).innerHTML=[["all","All"],...U.map(u=>[u,u])].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${uHas(cur,v)}">${l}</button>`).join("")};
 const seg=(id,items,cur)=>{$(id).innerHTML=items.map(([v,l,c])=>`<button type="button" data-v="${v}" aria-pressed="${cur===v}">${l}${c!=null?`<em>${c}</em>`:""}</button>`).join("")};
 function base(){
-  const q=S.q.toLowerCase();
-  return D.filter(d=>(S.book==="all"||d.b===S.book)&&(S.unit==="all"||uHas(S.unit,String(un(d.u))))&&(S.book!=="re"||S.part==="all"||d.u.endsWith(S.part))&&(!q||d.w.toLowerCase().includes(q)||d.a.includes(S.q)));
+  const q=nrm(S.q);
+  return D.filter(d=>(S.book==="all"||d.b===S.book)&&(S.unit==="all"||uHas(S.unit,String(un(d.u))))&&(S.book!=="re"||S.part==="all"||d.u.endsWith(S.part))&&(!q||vh(d).includes(q)));
 }
 function card(d){
   const g=grp(d.p),ex=esc(d.e).replace(/\*(.+?)\*/,"<b>$1</b>");
@@ -106,7 +119,7 @@ function lesson(l){
   return `<details class="les${mk?" mkd":""}"><summary><span class="lt">${esc(l.t)}</span><span class="la ar" lang="ar">${esc(l.ar)}</span><span class="lr"><span class="pg">P.${esc(l.pg)}</span><button type="button" class="mk" data-k="${esc(gk(l))}" aria-pressed="${mk}" aria-label="Mark for review">${BM}</button><span class="chev" aria-hidden="true"></span></span></summary><div class="lb"><div class="flw">${flow}</div></div></details>`;
 }
 const ghay=new Map();
-const hay=l=>{if(!ghay.has(l))ghay.set(l,[l.t,l.ar,...l.flow.flatMap(b=>b.slice(1))].join(" ").toLowerCase());return ghay.get(l)};
+const hay=l=>{if(!ghay.has(l))ghay.set(l,nrm([l.t,l.ar,...l.flow.flatMap(b=>b.slice(1))].join(" ")));return ghay.get(l)};
 let gload=null;
 function grender(){
   if(typeof GR==="undefined"){
@@ -119,7 +132,7 @@ function grender(){
     return;
   }
   segU("gunit",GU);
-  const q=GQ.toLowerCase();
+  const q=nrm(GQ);
   const b0=GR.filter(l=>GU==="all"||uHas(GU,String(l.u))),nm=b0.filter(l=>GM.has(gk(l))).length;
   if(GO==="marked"&&!GM.size)GO="all";
   seg("gonly",[["all","All lessons"],["marked","Marked",nm]],GO);
@@ -143,6 +156,7 @@ $("gout").addEventListener("click",e=>{const m=e.target.closest(".mk");if(!m)ret
 let gclrT;$("gclr").addEventListener("click",()=>{const c=$("gclr");if(!c.classList.contains("arm")){c.classList.add("arm");c.textContent="Tap again to clear";clearTimeout(gclrT);gclrT=setTimeout(()=>{c.classList.remove("arm");c.textContent="Clear all marked"},3000);return}
   clearTimeout(gclrT);c.classList.remove("arm");c.textContent="Clear all marked";GM.clear();saveGM();grender()});
 $("gq").addEventListener("input",()=>{GQ=$("gq").value.trim();grender()});
+$("gout").addEventListener("toggle",()=>{const d=[...$("gout").querySelectorAll("details")];$("gall").textContent=d.length&&d.every(x=>x.open)?"Collapse all":"Expand all"},true);
 $("gall").addEventListener("click",()=>{const d=[...$("gout").querySelectorAll("details")],open=d.some(x=>!x.open);d.forEach(x=>x.open=open);$("gall").textContent=open?"Collapse all":"Expand all"});
 addEventListener("hashchange",()=>setMode(location.hash==="#grammar"?"grammar":"vocab"));
 let m0="vocab";try{m0=localStorage.getItem("engl010mode")||"vocab"}catch(e){}
