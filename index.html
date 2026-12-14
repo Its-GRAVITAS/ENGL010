@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENGL010 vocabulary cards</title>
+<meta name="description" content="Vocabulary cards and grammar lessons for the ENGL010 English course: every word from Life Intermediate and Reading Explorer 3 (Units 1–12) with Arabic meanings and examples, and every Life Intermediate grammar point explained in Arabic.">
+<meta name="theme-color" content="#0c0d0f">
+<link rel="canonical" href="https://its-gravitas.github.io/ENGL010/">
+<link rel="icon" href="Assets/Images/Favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://its-gravitas.github.io/ENGL010/">
+<meta property="og:title" content="ENGL010 Study">
+<meta property="og:description" content="Vocabulary cards and grammar lessons for ENGL010: Life Intermediate and Reading Explorer 3, Units 1–12, with Arabic meanings, examples and explanations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Assets/CSS/Main.css">
+</head>
+<body>
+<nav class="band nav"><div class="wrap">
+  <div class="brand">ENGL010 <span>Study</span></div>
+  <div class="seg" id="mode">
+    <button type="button" data-v="vocab" aria-pressed="true">Vocabulary</button>
+    <button type="button" data-v="grammar" aria-pressed="false">Grammar</button>
+  </div>
+</div></nav>
+<header class="band"><div class="wrap top">
+  <div>
+    <p class="kicker" id="kick">Life Intermediate · Reading Explorer 3</p>
+    <h1 id="h1">Vocabulary cards</h1>
+    <p class="sub" id="sub">Every word from both vocabulary lists, Units 1–12. Pick a book, a unit and a part of speech.</p>
+  </div>
+  <div class="stats">
+    <div class="big"><b id="n">0</b><span id="nl">words</span></div>
+    <div class="mix" id="mix"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div></header>
+
+<div class="band ctl" id="vctl"><div class="wrap">
+  <div class="f"><span>Book</span>
+    <div class="row"><div class="seg" id="book">
+      <button type="button" data-v="all" aria-pressed="false">Both books</button>
+      <button type="button" data-v="life" aria-pressed="true">Life</button>
+      <button type="button" data-v="re" aria-pressed="false">Reading Explorer</button>
+    </div></div>
+  </div>
+  <div class="f"><span>Unit</span>
+    <div class="row" id="unitrow"><div class="seg u" id="unit"></div><div class="seg" id="part"></div></div>
+  </div>
+  <div class="f"><span>Part of speech</span><div class="row"><div class="seg" id="pos"></div></div></div>
+  <div class="f"><span>Review</span><div class="row"><div class="seg" id="only"></div><div class="seg" id="clrw" hidden><button type="button" id="clr">Clear all marked</button></div><span class="note" id="mnote">Tap the bookmark on a card to mark it for review.</span></div></div>
+  <div class="f"><span>Translation</span>
+    <div class="row"><div class="seg" id="hide"></div><span id="prog" hidden></span></div>
+  </div>
+  <div class="f"><span>Search</span>
+    <div class="search"><input id="q" type="search" placeholder="Search a word…" autocomplete="off" aria-label="Search"></div>
+  </div>
+</div></div>
+
+<div class="band ctl" id="gctl" hidden><div class="wrap">
+  <div class="f"><span>Unit</span><div class="row"><div class="seg u" id="gunit"></div></div></div>
+  <div class="f"><span>Review</span><div class="row"><div class="seg" id="gonly"></div><div class="seg" id="gclrw" hidden><button type="button" id="gclr">Clear all marked</button></div><span class="note" id="gnote">Tap the bookmark on a lesson to mark it for review.</span></div></div>
+  <div class="f"><span>Search</span><div class="search"><input id="gq" type="search" placeholder="Search a grammar point…" autocomplete="off" aria-label="Search grammar"></div></div>
+</div></div>
+
+<main class="band" id="vmain"><div class="wrap">
+  <p class="hint" id="hint" hidden>Translation hidden. Try to remember the meaning, then tap a card to reveal it.</p>
+  <div id="out"></div>
+  <button type="button" id="more" hidden>Show more</button>
+</div></main>
+
+<main class="band" id="gmain" hidden><div class="wrap">
+  <div class="gbar"><button type="button" id="gall">Expand all</button></div>
+  <div id="gout"></div>
+</div></main>
+
+<footer class="band"><div class="wrap" id="foot">Words, parts of speech and page numbers come from the ENGL010 vocabulary lists (Life Intermediate: 180 words, Reading Explorer 3: 480 words). Example sentences and translations were written for study.</div><div class="wrap" id="visits">— today · — visitors in total</div><div class="wrap credit">Made by <b>GRAVITAS</b><a href="https://t.me/ItsGRAVITAS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.1 2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.3c.3-1.3-.5-1.8-1.3-1.5zM9 13.9l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1z"/></svg>Telegram</a><a href="https://github.com/Its-GRAVITAS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</a></div></footer>
+
+<script src="Assets/JS/VocabularyData.js"></script>
+<script src="Assets/JS/App.js"></script>
+<script data-goatcounter="https://its-gravitas.goatcounter.com/count" data-goatcounter-settings='{"path": "/ENGL010/"}' async src="https://gc.zgo.at/count.js"></script>
+<script src="Assets/JS/VisitorCounter.js"></script>
+</body>
+</html>
+
